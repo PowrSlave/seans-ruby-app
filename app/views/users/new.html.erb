@@ -1,0 +1,294 @@
+<%# SnowCapCo User Registration Form %>
+<%# Demonstrates user registration with pluck-based enhancements %>
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sign Up - SnowCapCo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+    
+    .auth-container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    
+    .auth-header {
+      background: #2c3e50;
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+    
+    .auth-header h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    
+    .auth-header p {
+      margin: 10px 0 0 0;
+      opacity: 0.8;
+    }
+    
+    .auth-form {
+      padding: 40px;
+    }
+    
+    .form-group {
+      margin-bottom: 25px;
+    }
+    
+    .form-row {
+      display: flex;
+      gap: 15px;
+    }
+    
+    .form-row .form-group {
+      flex: 1;
+    }
+    
+    label {
+      display: block;
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+    
+    input[type="text"], input[type="email"], input[type="password"], input[type="tel"], textarea, select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      font-size: 1rem;
+      box-sizing: border-box;
+      transition: border-color 0.2s;
+    }
+    
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 15px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    
+    .btn:hover {
+      background: #5a6fd8;
+    }
+    
+    .error-messages {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .error-messages ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    
+    .auth-links {
+      text-align: center;
+      padding: 20px;
+      background: #f8f9fa;
+      border-top: 1px solid #e9ecef;
+    }
+    
+    .auth-links a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .auth-links a:hover {
+      text-decoration: underline;
+    }
+    
+    .stats-widget {
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+      font-size: 0.9rem;
+    }
+    
+    .stats-widget h4 {
+      margin: 0 0 10px 0;
+      color: #1976d2;
+      font-size: 1rem;
+    }
+    
+    .popular-domains {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    
+    .domain-tag {
+      background: #2196f3;
+      color: white;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-header">
+      <h1>❄️ Join SnowCapCo</h1>
+      <p>Create your account and start shopping for premium winter beanies</p>
+    </div>
+
+    <div class="auth-form">
+      <% if @user.errors.any? %>
+        <div class="error-messages">
+          <strong>Please fix the following errors:</strong>
+          <ul>
+            <% @user.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <% if @recent_users_count && @recent_users_count > 0 %>
+        <div class="stats-widget">
+          <h4>🎉 Join the Community</h4>
+          <p><strong><%= @recent_users_count %></strong> people joined SnowCapCo this week!</p>
+          <% if @popular_domains&.any? %>
+            <p>Popular email providers among our customers:</p>
+            <div class="popular-domains">
+              <% @popular_domains.each do |domain| %>
+                <span class="domain-tag">@<%= domain %></span>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%= form_with model: @user, url: users_path, local: true do |form| %>
+        <div class="form-row">
+          <div class="form-group">
+            <%= form.label :first_name, "First Name" %>
+            <%= form.text_field :first_name, required: true %>
+          </div>
+          
+          <div class="form-group">
+            <%= form.label :last_name, "Last Name" %>
+            <%= form.text_field :last_name, required: true %>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <%= form.label :email, "Email Address" %>
+          <%= form.email_field :email, required: true, placeholder: "your@email.com" %>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <%= form.label :password, "Password" %>
+            <%= form.password_field :password, required: true, minlength: 6 %>
+          </div>
+          
+          <div class="form-group">
+            <%= form.label :password_confirmation, "Confirm Password" %>
+            <%= form.password_field :password_confirmation, required: true %>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <%= form.label :bio, "Bio (Optional)" %>
+          <%= form.text_area :bio, placeholder: "Tell us a bit about yourself...", rows: 3 %>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <%= form.label :phone, "Phone (Optional)" %>
+            <%= form.tel_field :phone, placeholder: "+1 (555) 123-4567" %>
+          </div>
+          
+          <div class="form-group">
+            <%= form.label :city, "City (Optional)" %>
+            <%= form.text_field :city, placeholder: "Your city" %>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <%= form.label :country, "Country (Optional)" %>
+          <%= form.text_field :country, placeholder: "Your country" %>
+        </div>
+
+        <%= form.hidden_field :role, value: 'customer' %>
+
+        <div class="form-group">
+          <%= form.submit "Create Account", class: "btn" %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="auth-links">
+      Already have an account? <%= link_to "Sign in here", new_session_path %>
+      <br><br>
+      <%= link_to "← Back to Store", root_path %>
+    </div>
+  </div>
+
+  <script>
+    // Simple JavaScript for form enhancement
+    document.addEventListener('DOMContentLoaded', function() {
+      // Add password strength indicator
+      const passwordField = document.querySelector('input[type="password"]');
+      const confirmField = document.querySelector('#user_password_confirmation');
+      
+      if (confirmField) {
+        confirmField.addEventListener('input', function() {
+          if (passwordField.value !== confirmField.value) {
+            confirmField.style.borderColor = '#dc3545';
+          } else {
+            confirmField.style.borderColor = '#28a745';
+          }
+        });
+      }
+      
+      // Console log for pluck demo
+      console.log('🧶 Registration page with pluck-powered enhancements:');
+      console.log('- Recent signups count via User.recent.count');
+      console.log('- Popular domains via User.domain_statistics pluck analysis');
+    });
+  </script>
+</body>
+</html>

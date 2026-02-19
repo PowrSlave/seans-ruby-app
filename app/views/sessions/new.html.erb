@@ -1,0 +1,282 @@
+<%# SnowCapCo User Login Form %>
+<%# Demonstrates login functionality with pluck-based analytics %>
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sign In - SnowCapCo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+    
+    .auth-container {
+      max-width: 450px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    
+    .auth-header {
+      background: #2c3e50;
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+    
+    .auth-header h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    
+    .auth-header p {
+      margin: 10px 0 0 0;
+      opacity: 0.8;
+    }
+    
+    .auth-form {
+      padding: 40px;
+    }
+    
+    .form-group {
+      margin-bottom: 25px;
+    }
+    
+    label {
+      display: block;
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+    
+    input[type="email"], input[type="password"] {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      font-size: 1rem;
+      box-sizing: border-box;
+      transition: border-color 0.2s;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 15px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    
+    .btn:hover {
+      background: #5a6fd8;
+    }
+    
+    .error-message {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+      border: 1px solid #f5c6cb;
+      text-align: center;
+    }
+    
+    .auth-links {
+      text-align: center;
+      padding: 20px;
+      background: #f8f9fa;
+      border-top: 1px solid #e9ecef;
+    }
+    
+    .auth-links a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .auth-links a:hover {
+      text-decoration: underline;
+    }
+    
+    .stats-widget {
+      background: #e8f5e8;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    
+    .stats-widget h4 {
+      margin: 0 0 15px 0;
+      color: #2e7d32;
+      font-size: 1.1rem;
+    }
+    
+    .stats-row {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 15px;
+    }
+    
+    .stat-item {
+      text-align: center;
+    }
+    
+    .stat-number {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #2e7d32;
+      display: block;
+    }
+    
+    .stat-label {
+      font-size: 0.8rem;
+      color: #666;
+    }
+    
+    .popular-domains {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    
+    .domain-tag {
+      background: #4caf50;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+    }
+    
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 25px;
+    }
+    
+    .remember-me input[type="checkbox"] {
+      width: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-header">
+      <h1>❄️ Welcome Back</h1>
+      <p>Sign in to your SnowCapCo account</p>
+    </div>
+
+    <div class="auth-form">
+      <% if flash[:alert] %>
+        <div class="error-message">
+          <%= flash[:alert] %>
+        </div>
+      <% end %>
+
+      <% if @login_stats %>
+        <div class="stats-widget">
+          <h4>🎯 Community Stats</h4>
+          <div class="stats-row">
+            <div class="stat-item">
+              <span class="stat-number"><%= @login_stats[:total_users] %></span>
+              <div class="stat-label">Total Members</div>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number"><%= @login_stats[:recent_signups] %></span>
+              <div class="stat-label">New This Week</div>
+            </div>
+          </div>
+          <% if @login_stats[:popular_domains]&.any? %>
+            <p style="margin: 10px 0 5px 0; font-weight: 600;">Popular email providers:</p>
+            <div class="popular-domains">
+              <% @login_stats[:popular_domains].each do |domain| %>
+                <span class="domain-tag">@<%= domain %></span>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%= form_with url: sessions_path, method: :post, local: true do |form| %>
+        <div class="form-group">
+          <%= form.label :email, "Email Address" %>
+          <%= form.email_field :email, required: true, placeholder: "your@email.com", autofocus: true %>
+        </div>
+
+        <div class="form-group">
+          <%= form.label :password, "Password" %>
+          <%= form.password_field :password, required: true, placeholder: "Enter your password" %>
+        </div>
+
+        <div class="remember-me">
+          <%= form.check_box :remember_me %>
+          <%= form.label :remember_me, "Remember me on this device" %>
+        </div>
+
+        <div class="form-group">
+          <%= form.submit "Sign In", class: "btn" %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="auth-links">
+      Don't have an account? <%= link_to "Sign up here", new_user_path %>
+      <br><br>
+      <%= link_to "← Back to Store", root_path %>
+    </div>
+  </div>
+
+  <script>
+    // Simple JavaScript for form enhancement
+    document.addEventListener('DOMContentLoaded', function() {
+      // Add form submission loading state
+      const form = document.querySelector('form');
+      const submitBtn = document.querySelector('input[type="submit"]');
+      
+      if (form && submitBtn) {
+        form.addEventListener('submit', function() {
+          submitBtn.value = 'Signing In...';
+          submitBtn.disabled = true;
+        });
+      }
+      
+      // Focus on email field if empty
+      const emailField = document.querySelector('input[type="email"]');
+      if (emailField && !emailField.value) {
+        emailField.focus();
+      }
+      
+      // Console log for pluck demo
+      console.log('🧶 Login page with pluck-powered analytics:');
+      console.log('- User stats via User.count and User.recent.count');
+      console.log('- Domain analysis via User.domain_statistics pluck patterns');
+      console.log('- Authentication analytics logged via Sessions controller pluck usage');
+    });
+  </script>
+</body>
+</html>
